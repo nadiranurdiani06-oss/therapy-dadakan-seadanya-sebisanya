@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiburan Seblak - Obat Sedih</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFB6E1 0%, #FFE5B4 25%, #B4E5FF 50%, #D4B6FF 75%, #FFB6E1 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #FF6B9D, #FF8E72);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.4);
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .start-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(255, 107, 157, 0.6);
+        }
+
+        .start-button:active {
+            transform: scale(0.95);
+        }
+
+        .intro-text {
+            font-size: 32px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            animation: slideIn 0.8s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sub-text {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 40px;
+        }
+
+        /* Lirik Section */
+        .lyrics-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 182, 225, 0.95), rgba(255, 229, 180, 0.95));
+            z-index: 50;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .lyrics-container.show {
+            display: flex;
+        }
+
+        .lyric-line {
+            font-size: 28px;
+            color: #FF6B9D;
+            font-weight: bold;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            margin: 20px 0;
+            animation: fadeInOut 3s ease-in-out;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Pulsing Heart */
+        .heart-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 182, 225, 0.95), rgba(255, 229, 180, 0.95));
+            z-index: 50;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .heart-container.show {
+            display: flex;
+        }
+
+        .pulsing-heart {
+            font-size: 150px;
+            animation: pulse 1.5s ease-in-out infinite, rotate 4s linear infinite;
+            margin-bottom: 30px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .heart-text {
+            font-size: 28px;
+            color: #FF6B9D;
+            font-weight: bold;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+            animation: slideInUp 0.8s ease;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-box {
+            background: linear-gradient(135deg, #FFB6E1, #FFE5B4);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+            animation: popUp 0.5s ease;
+        }
+
+        @keyframes popUp {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .modal-button {
+            background: linear-gradient(135deg, #FF6B9D, #FF8E72);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 107, 157, 0.4);
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .modal-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 30px rgba(255, 107, 157, 0.6);
+        }
+
+        /* Plot Twist Section */
+        .plot-twist {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FF6B9D, #FF8E72);
+            z-index: 50;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .plot-twist.show {
+            display: flex;
+        }
+
+        .plot-twist-text {
+            font-size: 36px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            animation: bounce 0.8s ease;
+            max-width: 90%;
+            line-height: 1.4;
+        }
+
+        @keyframes bounce {
+            0% {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .celebration-text {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .intro-text {
+                font-size: 24px;
+            }
+
+            .start-button {
+                padding: 15px 35px;
+                font-size: 18px;
+            }
+
+            .lyric-line {
+                font-size: 20px;
+            }
+
+            .pulsing-heart {
+                font-size: 100px;
+            }
+
+            .heart-text {
+                font-size: 20px;
+            }
+
+            .modal-box {
+                width: 85%;
+                padding: 30px;
+            }
+
+            .plot-twist-text {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="intro-text">✨ OBAT SEDIH SEBLAK ✨</div>
+        <div class="sub-text">Klik tombol di bawah untuk mulai kebahagiaan!</div>
+        <button class="start-button" id="startBtn">🎉 Mulai Kebahagiaan 🎉</button>
+    </div>
+
+    <!-- Lirik Section -->
+    <div class="lyrics-container" id="lyricsContainer">
+        <div class="lyric-line" style="animation-delay: 1s;">Jangan bersedih... 😢</div>
+        <div class="lyric-line" style="animation-delay: 4.5s;">Janganlah merana... 💔</div>
+        <div class="lyric-line" style="animation-delay: 8s;">Hanya gara-gara memutuskan cinta... 💘</div>
+        <div class="lyric-line" style="animation-delay: 11.5s;">Bila memang tak ada jodohnya... 🤔</div>
+        <div class="lyric-line" style="animation-delay: 15s;">LALU MAU BILANG APAA?? 🤷‍♀️</div>
+    </div>
+
+    <!-- Pulsing Heart Section -->
+    <div class="heart-container" id="heartContainer">
+        <div class="pulsing-heart">❤️</div>
+        <div class="heart-text">MENDING BELI SEBLAK SAMA AKU YUKKK! 🍲🔥</div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-box">
+            <div class="modal-text">
+                Ingat, kamu berharga. Jangan nangis terus ya! 💕 Habis ini kita cari makan enak, gue yang traktir!
+            </div>
+            <button class="modal-button" id="modalBtn">Aww, makasih! 🥺</button>
+        </div>
+    </div>
+
+    <!-- Plot Twist -->
+    <div class="plot-twist" id="plotTwist">
+        <div class="plot-twist-text">TAPI BOHOOOONG! 🤪<br>AWOKWOKWOK</div>
+        <div class="celebration-text">Bayar sendiri-sendiri lah, kan gue juga lagi bokek! 💸😂</div>
+    </div>
+
+    <audio id="audioPlayer" preload="none">
+        <source src="audio_seblak.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const lyricsContainer = document.getElementById('lyricsContainer');
+        const heartContainer = document.getElementById('heartContainer');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalBtn = document.getElementById('modalBtn');
+        const plotTwist = document.getElementById('plotTwist');
+        const audioPlayer = document.getElementById('audioPlayer');
+
+        startBtn.addEventListener('click', () => {
+            // Mulai audio
+            audioPlayer.play().catch(err => {
+                console.log('Audio tidak bisa diputar. Pengguna mungkin perlu mengizinkan autoplay.');
+            });
+
+            // Tampilkan lirik
+            startBtn.style.display = 'none';
+            lyricsContainer.classList.add('show');
+
+            // Tampilkan hati setelah lirik selesai (sekitar 18 detik)
+            setTimeout(() => {
+                lyricsContainer.classList.remove('show');
+                heartContainer.classList.add('show');
+            }, 18000);
+
+            // Tampilkan modal setelah hati (5 detik kemudian)
+            setTimeout(() => {
+                heartContainer.classList.remove('show');
+                modalOverlay.classList.add('show');
+            }, 23000);
+        });
+
+        modalBtn.addEventListener('click', () => {
+            // Sembunyikan modal dan tampilkan plot twist
+            modalOverlay.classList.remove('show');
+            plotTwist.classList.add('show');
+
+            // Mainkan confetti
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#FF6B9D', '#FF8E72', '#FFB6E1', '#FFE5B4', '#B4E5FF']
+            });
+
+            // Lebih banyak confetti
+            setTimeout(() => {
+                confetti({
+                    particleCount: 50,
+                    spread: 90,
+                    origin: { y: 0.5 }
+                });
+            }, 300);
+        });
+
+        // Reset ketika user refresh atau klik ulang
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'r' || e.key === 'R') {
+                location.reload();
+            }
+        });
+    </script>
+</body>
+</html>
